@@ -24,4 +24,4 @@ jobs:
           git diff --cached --quiet || git commit -m "deploy: 三款完整页面（含信件）"
           git push
 
-# run: 2 —— 信件文本修正后重新部署
+# run: 3 —— 换成用户自写的三封信后重新部署
