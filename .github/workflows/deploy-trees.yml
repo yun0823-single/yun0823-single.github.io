@@ -23,3 +23,5 @@ jobs:
           git add rose.html ice.html fir.html
           git diff --cached --quiet || git commit -m "deploy: 三款完整页面（含信件）"
           git push
+
+# run: 2 —— 信件文本修正后重新部署
