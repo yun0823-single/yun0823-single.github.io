@@ -1,0 +1,25 @@
+name: deploy-trees
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-trees.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 生成三款完整页面
+        run: python3 .github/scripts/build_trees.py
+      - name: 提交
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rose.html ice.html fir.html
+          git diff --cached --quiet || git commit -m "deploy: 三款完整页面（含信件）"
+          git push
