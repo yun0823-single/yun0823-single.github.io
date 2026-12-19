@@ -1950,26 +1950,33 @@ startPlayer();
 
 <script>
 (function () {
-  var page = document.getElementById("letter-page"),
-      copy = document.getElementById("letter-copy");
-  if (!page || !copy) return;
-  var timer = null;
   function fit() {
+    var page = document.getElementById("letter-page");
+    var copy = document.getElementById("letter-copy");
+    if (!page || !copy || !copy.textContent) return;
     copy.style.fontSize = "";
     page.scrollTop = 0;
-    var size = parseFloat(getComputedStyle(copy).fontSize);
-    for (var i = 0; i < 60; i++) {
-      if (page.scrollHeight <= page.clientHeight + 1) break;
+    var size = parseFloat(getComputedStyle(copy).fontSize) || 17;
+    if (page.scrollHeight <= page.clientHeight + 1) return;
+    while (size > 10.5 && page.scrollHeight > page.clientHeight + 1) {
       size -= 0.4;
-      if (size < 10.5) { size = 10.5; copy.style.fontSize = size + "px"; break; }
+      if (size < 10.5) size = 10.5;
       copy.style.fontSize = size + "px";
     }
+    page.scrollTop = 0;
   }
-  function schedule() { clearTimeout(timer); timer = setTimeout(fit, 500); }
-  new MutationObserver(schedule).observe(copy, { childList: true, subtree: true, characterData: true });
-  window.addEventListener("resize", schedule);
-  window.addEventListener("orientationchange", schedule);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) schedule(); });
+  var lastLen = -1, stable = 0, doneFor = -1;
+  setInterval(function () {
+    var c = document.getElementById("letter-copy");
+    if (!c) return;
+    var n = (c.textContent || "").length;
+    if (n > 0 && n === lastLen) { stable += 1; } else { stable = 0; }
+    lastLen = n;
+    if (stable === 2 && doneFor !== n) { doneFor = n; fit(); }
+  }, 700);
+  window.addEventListener("resize", function () { doneFor = -1; setTimeout(fit, 300); });
+  window.addEventListener("orientationchange", function () { doneFor = -1; setTimeout(fit, 500); });
+  window.__fitLetter = fit;
 })();
 </script>
 </body>
