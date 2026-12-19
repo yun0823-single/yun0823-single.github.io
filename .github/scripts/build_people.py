@@ -18,6 +18,35 @@ SRC = {
     "fir": "平安夜灯火.html",
 }
 
+# 信长不一，固定的字号会让长信溢出、要上下滚。
+# 这段在打字完 0.5s 后量一次高度，放不下就逐级缩字号，缩到能一屏装下为止。
+FIT_JS = """
+<script>
+(function () {
+  var page = document.getElementById("letter-page"),
+      copy = document.getElementById("letter-copy");
+  if (!page || !copy) return;
+  var timer = null;
+  function fit() {
+    copy.style.fontSize = "";
+    page.scrollTop = 0;
+    var size = parseFloat(getComputedStyle(copy).fontSize);
+    for (var i = 0; i < 60; i++) {
+      if (page.scrollHeight <= page.clientHeight + 1) break;
+      size -= 0.4;
+      if (size < 10.5) { size = 10.5; copy.style.fontSize = size + "px"; break; }
+      copy.style.fontSize = size + "px";
+    }
+  }
+  function schedule() { clearTimeout(timer); timer = setTimeout(fit, 500); }
+  new MutationObserver(schedule).observe(copy, { childList: true, subtree: true, characterData: true });
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) schedule(); });
+})();
+</script>
+"""
+
 
 def fetch(key: str, cache: dict) -> str:
     if key not in cache:
@@ -51,6 +80,9 @@ def main() -> None:
         )
         if hits != 1:
             raise SystemExit(f"{slug}: 没找到 letter 字段，原文件可能变了")
+        if "</body>" not in new:
+            raise SystemExit(f"{slug}: 页面结构变了，没有 </body>")
+        new = new.replace("</body>", FIT_JS + "</body>", 1)
         (out / f"{slug}.html").write_text(new, encoding="utf-8")
         print(f"to/{slug}.html  {key}  {len(new.encode('utf-8'))} bytes")
 
