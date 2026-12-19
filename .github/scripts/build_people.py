@@ -18,31 +18,39 @@ SRC = {
     "fir": "平安夜灯火.html",
 }
 
-# 信长不一，固定的字号会让长信溢出、要上下滚。
-# 这段在打字完 0.5s 后量一次高度，放不下就逐级缩字号，缩到能一屏装下为止。
+# 信长不一。行高固定时，长信会溢出开信面板、要上下滚。
+# 这里不挂监听（面板元素会被重建，挂上去会失效），改成定时看字数：
+# 字数停住不再变（即打字完毕）后，量一次高度，放不下就逐级缩字号，缩到一屏装下。
 FIT_JS = """
 <script>
 (function () {
-  var page = document.getElementById("letter-page"),
-      copy = document.getElementById("letter-copy");
-  if (!page || !copy) return;
-  var timer = null;
   function fit() {
+    var page = document.getElementById("letter-page");
+    var copy = document.getElementById("letter-copy");
+    if (!page || !copy || !copy.textContent) return;
     copy.style.fontSize = "";
     page.scrollTop = 0;
-    var size = parseFloat(getComputedStyle(copy).fontSize);
-    for (var i = 0; i < 60; i++) {
-      if (page.scrollHeight <= page.clientHeight + 1) break;
+    var size = parseFloat(getComputedStyle(copy).fontSize) || 17;
+    if (page.scrollHeight <= page.clientHeight + 1) return;
+    while (size > 10.5 && page.scrollHeight > page.clientHeight + 1) {
       size -= 0.4;
-      if (size < 10.5) { size = 10.5; copy.style.fontSize = size + "px"; break; }
+      if (size < 10.5) size = 10.5;
       copy.style.fontSize = size + "px";
     }
+    page.scrollTop = 0;
   }
-  function schedule() { clearTimeout(timer); timer = setTimeout(fit, 500); }
-  new MutationObserver(schedule).observe(copy, { childList: true, subtree: true, characterData: true });
-  window.addEventListener("resize", schedule);
-  window.addEventListener("orientationchange", schedule);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) schedule(); });
+  var lastLen = -1, stable = 0, doneFor = -1;
+  setInterval(function () {
+    var c = document.getElementById("letter-copy");
+    if (!c) return;
+    var n = (c.textContent || "").length;
+    if (n > 0 && n === lastLen) { stable += 1; } else { stable = 0; }
+    lastLen = n;
+    if (stable === 2 && doneFor !== n) { doneFor = n; fit(); }
+  }, 700);
+  window.addEventListener("resize", function () { doneFor = -1; setTimeout(fit, 300); });
+  window.addEventListener("orientationchange", function () { doneFor = -1; setTimeout(fit, 500); });
+  window.__fitLetter = fit;
 })();
 </script>
 """
