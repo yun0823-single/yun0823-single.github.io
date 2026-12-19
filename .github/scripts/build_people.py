@@ -19,9 +19,11 @@ SRC = {
 }
 
 # 信长短不一，固定字号会让长信溢出面板、要上下滚。
-# 坑：信的文字在点开之前就已经写进 DOM 了，面板当时高度为 0，
-# 量出来“装得下”，之后就不重试了。所以必须等面板真正有高度（＝打开了）再量，
-# 并且把“字数 + 面板尺寸”当指纹，指纹变了（重开、转屏、改窗口）就重新量一次。
+# 坑 1：信的文字在点开之前就已经写进 DOM 了，面板当时高度为 0，
+#        量出来“装得下”，之后就不重试了。
+# 坑 2：面板元素会被重建，挂在旧节点上的监听不会再触发。
+# 所以：每秒几拍轮询一次，等面板真正有高度（＝已打开）再量，
+#      把“字数 + 面板尺寸”当指纹，指纹变了（重开、转屏、改窗口）就重量。
 FIT_JS = """
 <script>
 (function () {
@@ -30,6 +32,8 @@ FIT_JS = """
     var copy = document.getElementById("letter-copy");
     if (!page || !copy || !copy.textContent) return;
     copy.style.fontSize = "";
+    copy.style.textWrap = "pretty";
+    copy.style.wordBreak = "normal";
     var size = parseFloat(getComputedStyle(copy).fontSize) || 17;
     page.scrollTop = 0;
     while (size > 11 && page.scrollHeight > page.clientHeight + 1) {
