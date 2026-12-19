@@ -1931,5 +1931,30 @@ function startPlayer() {
 }
 startPlayer();
   </script>
+
+<script>
+(function () {
+  var page = document.getElementById("letter-page"),
+      copy = document.getElementById("letter-copy");
+  if (!page || !copy) return;
+  var timer = null;
+  function fit() {
+    copy.style.fontSize = "";
+    page.scrollTop = 0;
+    var size = parseFloat(getComputedStyle(copy).fontSize);
+    for (var i = 0; i < 60; i++) {
+      if (page.scrollHeight <= page.clientHeight + 1) break;
+      size -= 0.4;
+      if (size < 10.5) { size = 10.5; copy.style.fontSize = size + "px"; break; }
+      copy.style.fontSize = size + "px";
+    }
+  }
+  function schedule() { clearTimeout(timer); timer = setTimeout(fit, 500); }
+  new MutationObserver(schedule).observe(copy, { childList: true, subtree: true, characterData: true });
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) schedule(); });
+})();
+</script>
 </body>
 </html>
