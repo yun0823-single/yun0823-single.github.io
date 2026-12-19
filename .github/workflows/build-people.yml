@@ -1,6 +1,7 @@
 name: build-people
 
-# 只在名单或脚本或本文件变动时跑，避免自己触发自己
+# 只在名单或脚本或本文件变动时跑（避免自己触发自己）。
+# 实测：改 people.json 偶尔不触发，改本文件一定触发，必要时手动碰一下末行的编号。
 on:
   push:
     branches: [main]
@@ -28,4 +29,4 @@ jobs:
           git diff --cached --quiet || git commit -m "build: 每个人的独立页面"
           git push
 
-# run: 2
+# run: 3
