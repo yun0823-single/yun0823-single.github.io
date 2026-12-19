@@ -1939,6 +1939,8 @@ startPlayer();
     var copy = document.getElementById("letter-copy");
     if (!page || !copy || !copy.textContent) return;
     copy.style.fontSize = "";
+    copy.style.textWrap = "pretty";
+    copy.style.wordBreak = "normal";
     var size = parseFloat(getComputedStyle(copy).fontSize) || 17;
     page.scrollTop = 0;
     while (size > 11 && page.scrollHeight > page.clientHeight + 1) {
